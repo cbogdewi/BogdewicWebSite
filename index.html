@@ -33,6 +33,7 @@
           <li><a href="#projects">Projects</a></li>
           <li><a href="fema-disasters.html">FEMA report</a></li>
           <li><a href="https://dashboard.bogdewic.com">Dashboard</a></li>
+          <li><a href="https://dashboard.bogdewic.com/ask-fema">Ask FEMA</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
@@ -223,6 +224,7 @@
         </div>
         <div class="pipeline-summary">
           <p>This is the same approach I bring to delivery work: clear inputs, disciplined checks, consistent transformations, and a reliable final output that can be trusted. <a class="inline-link" href="fema-disasters.html">See how it works and the live report →</a></p>
+          <p>The same FEMA data also powers <strong>Ask FEMA</strong>, an AI agent that answers plain-English questions with SQL it runs on the data, and shows its work. <a class="inline-link" href="https://dashboard.bogdewic.com/ask-fema">Ask it a question →</a></p>
         </div>
       </section>
 
@@ -244,6 +246,12 @@
             <p>A daily ETL pipeline that pulls FEMA declaration summaries from a public REST API, validates the source data, and publishes a readable public report.</p>
             <span class="project-link">View FEMA report →</span>
           </a>
+          <a class="card project" href="https://dashboard.bogdewic.com/ask-fema">
+            <span class="project-tag">AI agent</span>
+            <h3>Ask FEMA</h3>
+            <p>An LLM question-answering agent over FEMA data: FastAPI, DuckDB and an open-weights model on Groq, packaged with Docker and deployed to AWS Lambda by GitHub Actions. A 30-question eval suite has to pass before every release.</p>
+            <span class="project-link">Ask a question →</span>
+          </a>
         </div>
       </section>
 
@@ -251,7 +259,7 @@
         <div class="section-head">
           <p class="eyebrow">Delivery pipeline</p>
           <h2>How these sites get published</h2>
-          <p class="section-lede">This homepage and my dashboard each run a small DevSecOps pipeline. Every change is a pull request that is scanned for secrets, quality issues and broken links, and nothing goes live unless every check passes.</p>
+          <p class="section-lede">This homepage, my dashboard and the Ask FEMA agent each run a small DevSecOps pipeline. Every change is a pull request that is scanned for secrets, quality issues and broken links, and nothing goes live unless every check passes. The agent also has to pass its AI evals.</p>
           <p class="section-more"><a class="inline-link" href="delivery.html">See the full pipeline diagram →</a></p>
         </div>
       </section>

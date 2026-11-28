@@ -30,6 +30,7 @@
         <li><a href="index.html#projects">Projects</a></li>
         <li><a href="fema-disasters.html" aria-current="page">FEMA report</a></li>
         <li><a href="https://dashboard.bogdewic.com">Dashboard</a></li>
+        <li><a href="https://dashboard.bogdewic.com/ask-fema">Ask FEMA</a></li>
         <li><a href="index.html#contact">Contact</a></li>
       </ul>
     </nav>
@@ -44,6 +45,7 @@
           <p class="lede">This project demonstrates how I approach data work in practice: source a public API, validate the schema, normalize the fields, summarize the results, and publish a clear, trustworthy view for exploration.</p>
           <div class="cta-row">
             <a class="button button-primary" href="#report">View the report</a>
+            <a class="button button-secondary" href="https://dashboard.bogdewic.com/ask-fema">Ask the data with AI</a>
             <a class="button button-secondary" href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries" target="_blank" rel="noreferrer">Open data source<span class="visually-hidden"> (opens in a new tab)</span></a>
           </div>
         </div>
@@ -151,6 +153,34 @@
           </table>
         </div>
       </article>
+    </section>
+
+    <section class="section" id="ask-fema" aria-labelledby="ask-title">
+      <div class="section-head">
+        <h2 id="ask-title">Ask the data: the Ask FEMA agent</h2>
+        <p>The report answers the questions I chose. Ask FEMA answers yours. It is an AI agent that turns a plain-English question into SQL, runs it on a nightly copy of FEMA's data, and answers only from the rows that come back, with the query and data shown alongside.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="badge-row"><span class="badge blue">LLM</span><span class="badge green">Text-to-SQL</span></div>
+          <h3>Grounded answers</h3>
+          <p>An open-weights model on Groq writes one read-only query. A guard blocks anything but a single SELECT, and the answer is written from the result rows only.</p>
+        </article>
+        <article class="card">
+          <div class="badge-row"><span class="badge pink">Evals</span><span class="badge blue">Quality gate</span></div>
+          <h3>Tested before every release</h3>
+          <p>Thirty golden questions, including off-topic and prompt-injection attempts, run against fresh data. Below 80% correct, the release is blocked.</p>
+        </article>
+        <article class="card">
+          <div class="badge-row"><span class="badge green">Docker</span><span class="badge pink">AWS Lambda</span></div>
+          <h3>Deployed by GitHub Actions</h3>
+          <p>FastAPI and DuckDB in a container on AWS Lambda. GitHub signs in to AWS with OIDC, so no AWS keys are stored anywhere, and the whole setup runs at no cost.</p>
+        </article>
+      </div>
+      <div class="cta-row mt-18">
+        <a class="button button-primary" href="https://dashboard.bogdewic.com/ask-fema">Ask a question</a>
+        <a class="button button-secondary" href="https://github.com/cbogdewi/fema-qa-agent">See the code</a>
+      </div>
     </section>
 
     <section class="section">

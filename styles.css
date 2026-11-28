@@ -117,6 +117,7 @@ main>section:nth-child(even) .pipeline-step{background:#fff}
 .pipeline-step p{color:var(--ink-2);font-size:16px}
 .pipeline-summary{margin-top:28px;text-align:center}
 .pipeline-summary p{max-width:720px;margin:0 auto;color:var(--ink-2);font-size:18px}
+.pipeline-summary p+p{margin-top:16px}
 .inline-link{display:inline-block;font-weight:500;text-decoration:none;white-space:nowrap}
 .inline-link:hover{text-decoration:underline}
 
@@ -127,6 +128,7 @@ main>section:nth-child(even) .pipeline-step{background:#fff}
 .project h3{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.025em}
 .project-tag{font-size:14px;font-weight:600;color:var(--green-text)}
 .project:nth-child(2) .project-tag{color:var(--pink-text)}
+.project:nth-child(3) .project-tag{color:var(--blue-text)}
 .project-link{margin-top:6px;font-weight:500;color:var(--blue-text)}
 
 /* ---------- Delivery flowchart ---------- */
@@ -144,6 +146,7 @@ main>section:nth-child(even) .pipeline-step{background:#fff}
 .fn .fn-t{fill:var(--ink)}
 .fn .fn-s{fill:var(--ink-3)}
 .fa{stroke:var(--grey);stroke-width:1.4;marker-end:url(#arrowhead)}
+.fa-dash{stroke-dasharray:4 4}
 .flow-steps{list-style:none;margin:0 auto;padding:0;max-width:1000px;display:grid;gap:22px 36px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .flow-steps li{display:flex;gap:14px;align-items:flex-start}
 .flow-steps .step-dot{margin-top:8px}

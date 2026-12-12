@@ -1,0 +1,12 @@
+# Use gitleaks' default rules, plus one narrow exception.
+[extend]
+useDefault = true
+
+# Firebase web app keys are public by design: they ship to every browser
+# that opens the app. Access is controlled by Firestore rules and the
+# Firebase authorized-domains list, not by keeping this key secret.
+[[allowlists]]
+description = "Home Base Firebase web config"
+paths = ['''^home/config\.js$''']
+regexes = ['''AIzaSyAD6IXl5irLsgkG4gJzX4uPhbNp8Aq9J4o''']
+condition = "AND"

@@ -167,9 +167,10 @@ function nextChoreDue(due,rep){const step=s=>rep==='Daily'?addDays(s,1):(rep==='
 const nextBillDue=(due,f)=>f==='Quarterly'?addMonths(due,3):f==='Every 6 months'?addMonths(due,6):f==='Yearly'?addMonths(due,12):addMonths(due,1);
 
 /* ---------- form dialog ---------- */
-function openForm({title,fields,onSave,onDelete,saveText='Save'}){
+function openForm({title,fields,onSave,onDelete,onPick,saveText='Save'}){
  const L=$('#layer');const ov=document.createElement('div');ov.className='ov';
  const f=fields.map(x=>{const id='f_'+x.k;
+  if(x.type==='note')return`<p class="small" style="margin:-6px 0 12px">${esc(x.label)}</p>`;
   if(x.type==='multi')return`<div class="fld"><span>${esc(x.label)}</span><div class="chips" data-k="${x.k}">${x.options.map(o=>`<button type="button" class="chip" aria-pressed="${(x.value||[]).includes(o)}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
   if(x.type==='select')return`<label class="fld" for="${id}"><span>${esc(x.label)}</span><select id="${id}" data-k="${x.k}">${x.options.map(o=>`<option${o===x.value?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   if(x.type==='textarea')return`<label class="fld" for="${id}"><span>${esc(x.label)}</span><textarea id="${id}" data-k="${x.k}" rows="2">${esc(x.value)}</textarea></label>`;
@@ -177,6 +178,7 @@ function openForm({title,fields,onSave,onDelete,saveText='Save'}){
  ov.innerHTML=`<form class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${f}<p class="small" id="ferr"></p><div class="acts"><button class="btn" type="submit">${esc(saveText)}</button><button class="btn alt" type="button" data-x>Cancel</button><span class="sp"></span>${onDelete?'<button class="btn warn" type="button" data-del>Delete</button>':''}</div></form>`;
  const close=()=>{ov.remove();document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))close();const c=e.target.closest('.chips .chip');if(c)c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');const d=e.target.closest('[data-del]');if(d){if(d.dataset.sure){close();onDelete()}else{d.dataset.sure=1;d.textContent='Tap again to delete'}}});
+ if(onPick)ov.addEventListener('change',e=>{if(e.target.dataset.k==='_from')onPick(e.target.selectedIndex,ov)});
  ov.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const v={};ov.querySelectorAll('[data-k]').forEach(el=>{v[el.dataset.k]=el.classList.contains('chips')?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o):el.value.trim()});
   const err=fields.find(x=>x.req&&!(Array.isArray(v[x.k])?v[x.k].length:v[x.k]));if(err){$('#ferr').textContent=`Please fill in ${err.label.toLowerCase()}.`;return}close();onSave(v)});
  L.append(ov);ov.querySelector('input,select')?.focus();
@@ -184,8 +186,10 @@ function openForm({title,fields,onSave,onDelete,saveText='Save'}){
 
 /* ---------- chores ---------- */
 function choreForm(c){const isNew=!c;c=c||{title:'',pool:[],rotate:true,area:'Cleaning',repeats:'Weekly',due:today(),notes:''};
- openForm({title:isNew?'Add a chore':'Edit chore',fields:[{k:'title',label:'Chore',value:c.title,req:1},{k:'pool',label:'Who',type:'multi',options:PEOPLE,value:pool(c),req:1},{k:'rotate',label:'When more than one person is picked',type:'select',options:['Take turns','Do it together'],value:c.rotate?'Take turns':'Do it together'},{k:'due',label:'Next due',type:'date',value:c.due,req:1},{k:'repeats',label:'Repeats',type:'select',options:REP,value:c.repeats},{k:'area',label:'Area',type:'select',options:AREAS,value:c.area},{k:'notes',label:'Notes',type:'textarea',value:c.notes}],
-  onSave:v=>{const doc={...(isNew?{}:strip(c)),...v,rotate:v.rotate==='Take turns',active:true};delete doc.owner;safe(()=>db.doc('chores/'+(isNew?uid():c.id)).set(doc))},
+ const tpl=isNew?[...S.chores].sort((a,b)=>a.title.localeCompare(b.title)):[];
+ openForm({title:isNew?'Add a chore':'Edit chore',fields:[...(tpl.length?[{k:'_from',label:'Copy an existing chore (optional)',type:'select',options:['New chore',...tpl.map(t=>t.title+' ('+pool(t).join(', ')+')')],value:'New chore'}]:[]),{k:'title',label:'Chore',value:c.title,req:1},{k:'pool',label:'Who',type:'multi',options:PEOPLE,value:pool(c),req:1},{k:'rotate',label:'When more than one person is picked',type:'select',options:['Take turns','Do it together'],value:c.rotate?'Take turns':'Do it together'},{k:'_hint',type:'note',label:'Pick Do it together to put the chore on everyone picked, on the same day.'},{k:'due',label:'Next due',type:'date',value:c.due,req:1},{k:'repeats',label:'Repeats',type:'select',options:REP,value:c.repeats},{k:'area',label:'Area',type:'select',options:AREAS,value:c.area},{k:'notes',label:'Notes',type:'textarea',value:c.notes}],
+  onPick:(i,ov)=>{const t=tpl[i-1];if(!t)return;const set=(k,val)=>{const el=ov.querySelector(`[data-k="${k}"]`);if(el)el.value=val};set('title',t.title);set('rotate',t.rotate?'Take turns':'Do it together');set('repeats',t.repeats||'Weekly');set('area',t.area||'Cleaning');set('notes',t.notes||'');const P=pool(t);ov.querySelectorAll('[data-k="pool"] .chip').forEach(b=>b.setAttribute('aria-pressed',P.includes(b.dataset.o)))},
+  onSave:v=>{delete v._from;const doc={...(isNew?{}:strip(c)),...v,rotate:v.rotate==='Take turns',active:true};delete doc.owner;safe(()=>db.doc('chores/'+(isNew?uid():c.id)).set(doc))},
   onDelete:isNew?null:()=>{const prev=strip(c);safe(()=>db.doc('chores/'+c.id).delete());toast('Chore deleted',()=>safe(()=>db.doc('chores/'+c.id).set(prev)))}})}
 
 async function doneChore(id){const c=S.chores.find(x=>x.id===id);if(!c)return;const lid=uid();

@@ -142,6 +142,10 @@ const AREAS=['Kitchen','Cleaning','Bathrooms','Laundry','Pets','Outside','Home u
 const REP=['Daily','Weekly','Every 2 weeks','Monthly','As needed','Seasonal','One-time'];
 const ANCHOR='2026-12-06';const weekIdx=d=>Math.floor(diff(d,ANCHOR)/7);const monIdx=d=>{const x=pd(d);return (x.getFullYear()-2026)*12+x.getMonth()-11};
 const pool=c=>c.pool||c.owner||[];
+const NAMED=PEOPLE.filter(p=>p!=='Everyone');
+const members=c=>pool(c).includes('Everyone')?NAMED:pool(c).filter(p=>NAMED.includes(p));
+const eachDone=c=>new Set(S.log.filter(e=>e.choreId===c.id&&e.due===c.due&&e.for&&e.status!=='sent back').map(e=>e.for));
+const target=c=>isParent()&&S.person!=='All'&&members(c).includes(S.person)?S.person:S.me;
 function who(c,d){d=d||c.due;const p=pool(c),n=p.length;if(!c.rotate||n<2)return p;const by=c.rotBy||(c.repeats==='Every 2 weeks'?'2w':(c.repeats==='Monthly'||c.repeats==='Seasonal')?'m':'w');const i=by==='m'?monIdx(d):by==='2w'?Math.floor(weekIdx(d)/2):weekIdx(d);return[p[((i+(c.offset||0))%n+n)%n]]}
 const CATS=['Housing','Food','Transportation','Utilities','Everyday','Home','Debt','Savings'];
 const DEF_ALLOC={Housing:5200,Food:1000,Transportation:1612,Utilities:978,Everyday:900,Home:200,Debt:3000,Savings:750};
@@ -167,9 +171,10 @@ function nextChoreDue(due,rep){const step=s=>rep==='Daily'?addDays(s,1):(rep==='
 const nextBillDue=(due,f)=>f==='Quarterly'?addMonths(due,3):f==='Every 6 months'?addMonths(due,6):f==='Yearly'?addMonths(due,12):addMonths(due,1);
 
 /* ---------- form dialog ---------- */
-function openForm({title,fields,onSave,onDelete,saveText='Save'}){
+function openForm({title,fields,onSave,onDelete,onPick,saveText='Save'}){
  const L=$('#layer');const ov=document.createElement('div');ov.className='ov';
  const f=fields.map(x=>{const id='f_'+x.k;
+  if(x.type==='note')return`<p class="small" style="margin:-6px 0 12px">${esc(x.label)}</p>`;
   if(x.type==='multi')return`<div class="fld"><span>${esc(x.label)}</span><div class="chips" data-k="${x.k}">${x.options.map(o=>`<button type="button" class="chip" aria-pressed="${(x.value||[]).includes(o)}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
   if(x.type==='select')return`<label class="fld" for="${id}"><span>${esc(x.label)}</span><select id="${id}" data-k="${x.k}">${x.options.map(o=>`<option${o===x.value?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
   if(x.type==='textarea')return`<label class="fld" for="${id}"><span>${esc(x.label)}</span><textarea id="${id}" data-k="${x.k}" rows="2">${esc(x.value)}</textarea></label>`;
@@ -177,6 +182,7 @@ function openForm({title,fields,onSave,onDelete,saveText='Save'}){
  ov.innerHTML=`<form class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2>${f}<p class="small" id="ferr"></p><div class="acts"><button class="btn" type="submit">${esc(saveText)}</button><button class="btn alt" type="button" data-x>Cancel</button><span class="sp"></span>${onDelete?'<button class="btn warn" type="button" data-del>Delete</button>':''}</div></form>`;
  const close=()=>{ov.remove();document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))close();const c=e.target.closest('.chips .chip');if(c)c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');const d=e.target.closest('[data-del]');if(d){if(d.dataset.sure){close();onDelete()}else{d.dataset.sure=1;d.textContent='Tap again to delete'}}});
+ if(onPick)ov.addEventListener('change',e=>{if(e.target.dataset.k==='_from')onPick(e.target.selectedIndex,ov)});
  ov.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const v={};ov.querySelectorAll('[data-k]').forEach(el=>{v[el.dataset.k]=el.classList.contains('chips')?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.o):el.value.trim()});
   const err=fields.find(x=>x.req&&!(Array.isArray(v[x.k])?v[x.k].length:v[x.k]));if(err){$('#ferr').textContent=`Please fill in ${err.label.toLowerCase()}.`;return}close();onSave(v)});
  L.append(ov);ov.querySelector('input,select')?.focus();
@@ -184,15 +190,25 @@ function openForm({title,fields,onSave,onDelete,saveText='Save'}){
 
 /* ---------- chores ---------- */
 function choreForm(c){const isNew=!c;c=c||{title:'',pool:[],rotate:true,area:'Cleaning',repeats:'Weekly',due:today(),notes:''};
- openForm({title:isNew?'Add a chore':'Edit chore',fields:[{k:'title',label:'Chore',value:c.title,req:1},{k:'pool',label:'Who',type:'multi',options:PEOPLE,value:pool(c),req:1},{k:'rotate',label:'When more than one person is picked',type:'select',options:['Take turns','Do it together'],value:c.rotate?'Take turns':'Do it together'},{k:'due',label:'Next due',type:'date',value:c.due,req:1},{k:'repeats',label:'Repeats',type:'select',options:REP,value:c.repeats},{k:'area',label:'Area',type:'select',options:AREAS,value:c.area},{k:'notes',label:'Notes',type:'textarea',value:c.notes}],
-  onSave:v=>{const doc={...(isNew?{}:strip(c)),...v,rotate:v.rotate==='Take turns',active:true};delete doc.owner;safe(()=>db.doc('chores/'+(isNew?uid():c.id)).set(doc))},
+ const tpl=isNew?[...S.chores].sort((a,b)=>a.title.localeCompare(b.title)):[];
+ openForm({title:isNew?'Add a chore':'Edit chore',fields:[...(tpl.length?[{k:'_from',label:'Copy an existing chore (optional)',type:'select',options:['New chore',...tpl.map(t=>t.title+' ('+pool(t).join(', ')+')')],value:'New chore'}]:[]),{k:'title',label:'Chore',value:c.title,req:1},{k:'pool',label:'Who',type:'multi',options:PEOPLE,value:pool(c),req:1},{k:'rotate',label:'When more than one person is picked',type:'select',options:['Take turns','Everyone does it, each checks off','Do it together, one check-off'],value:c.rotate?'Take turns':c.each?'Everyone does it, each checks off':'Do it together, one check-off'},{k:'_hint',type:'note',label:'Everyone does it: the chore is on each person picked, on the same day, and each person checks it off on their own.'},{k:'due',label:'Next due',type:'date',value:c.due,req:1},{k:'repeats',label:'Repeats',type:'select',options:REP,value:c.repeats},{k:'area',label:'Area',type:'select',options:AREAS,value:c.area},{k:'notes',label:'Notes',type:'textarea',value:c.notes}],
+  onPick:(i,ov)=>{const t=tpl[i-1];if(!t)return;const set=(k,val)=>{const el=ov.querySelector(`[data-k="${k}"]`);if(el)el.value=val};set('title',t.title);set('rotate',t.rotate?'Take turns':t.each?'Everyone does it, each checks off':'Do it together, one check-off');set('repeats',t.repeats||'Weekly');set('area',t.area||'Cleaning');set('notes',t.notes||'');const P=pool(t);ov.querySelectorAll('[data-k="pool"] .chip').forEach(b=>b.setAttribute('aria-pressed',P.includes(b.dataset.o)))},
+  onSave:v=>{delete v._from;const doc={...(isNew?{}:strip(c)),...v,rotate:v.rotate==='Take turns',each:v.rotate==='Everyone does it, each checks off',active:true};delete doc.owner;safe(()=>db.doc('chores/'+(isNew?uid():c.id)).set(doc))},
   onDelete:isNew?null:()=>{const prev=strip(c);safe(()=>db.doc('chores/'+c.id).delete());toast('Chore deleted',()=>safe(()=>db.doc('chores/'+c.id).set(prev)))}})}
 
-async function doneChore(id){const c=S.chores.find(x=>x.id===id);if(!c)return;const lid=uid();
+async function doneChore(id){const c=S.chores.find(x=>x.id===id);if(!c)return;if(c.each)return doneEach(c);const lid=uid();
  const entry={choreId:id,title:c.title,owner:who(c),area:c.area||'',due:c.due,doneOn:today(),at:Date.now(),by:S.me,status:isParent()?'confirmed':'pending'};if(isParent()){entry.okOn=today();entry.okAt=Date.now()}
  const upd=c.repeats==='One-time'?{active:false}:{due:nextChoreDue(c.due,c.repeats)};const back={due:c.due,active:c.active!==false};
  const ok=await safe(async()=>{await db.doc('choreLog/'+lid).set(entry);await db.doc('chores/'+id).update(upd)});
  if(ok)toast((isParent()?`Done: ${c.title}`:`Nice! ${c.title} is waiting for Sasha or Chris to OK`)+(upd.due&&isParent()?`. Next due ${fmtD(upd.due)}`:''),()=>safe(async()=>{await db.doc('choreLog/'+lid).delete();await db.doc('chores/'+id).update(back)}))}
+
+async function doneEach(c){const p=target(c),m=members(c),got=eachDone(c);
+ if(!m.includes(p)){toast(`${c.title} is not on ${p}'s list.`);return render()}
+ if(got.has(p)){toast(`${p} already checked this off.`);return render()}
+ const lid=uid(),entry={choreId:c.id,title:c.title,owner:[p],for:p,area:c.area||'',due:c.due,doneOn:today(),at:Date.now(),by:S.me,status:isParent()?'confirmed':'pending'};if(isParent()){entry.okOn=today();entry.okAt=Date.now()}
+ const last=m.every(x=>x===p||got.has(x));const upd=last?(c.repeats==='One-time'?{active:false}:{due:nextChoreDue(c.due,c.repeats)}):null;const back={due:c.due,active:c.active!==false};
+ const ok=await safe(async()=>{await db.doc('choreLog/'+lid).set(entry);if(upd)await db.doc('chores/'+c.id).update(upd)});
+ if(ok)toast((p===S.me?'':p+': ')+(isParent()?`Done: ${c.title}`:`Nice! ${c.title} is waiting for Sasha or Chris to OK`)+(last?'. Everyone is done':`. ${got.size+1} of ${m.length} done`),()=>safe(async()=>{await db.doc('choreLog/'+lid).delete();if(upd)await db.doc('chores/'+c.id).update(back)}))}
 
 function undoLog(id){const e=S.log.find(x=>x.id===id);if(!e)return;const c=S.chores.find(x=>x.id===e.choreId);
  safe(async()=>{await db.doc('choreLog/'+id).delete();if(c&&(c.active===false||c.due>e.due))await db.doc('chores/'+c.id).update({due:e.due,active:true})});
@@ -207,11 +223,11 @@ function parentBlock(){if(!S.own||S.chores.length)return'';return`<div class="pb
 async function pickSeed(btn){if(!SEED_LINK){status('Open the import link Claude sent you, then tap Import starter list.');btn.disabled=false;return}status('Importing…');try{const raw=Uint8Array.from(atob(SEED_LINK.replace(/-/g,'+').replace(/_/g,'/')),ch=>ch.charCodeAt(0));const txt=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();window.SEED=JSON.parse(txt)}catch(e){status('That import link did not work. Ask Claude for a new one.');btn.disabled=false;return}await importSeed();btn.disabled=false}
 async function importSeed(){if(!window.SEED||!SEED.chores||!SEED.bills){status('The starter list could not be read.');return}const b=db.batch();for(const c of SEED.chores){const{id,...d}=c;b.set(db.doc('chores/'+id),d)}for(const x of SEED.bills){const{id,...d}=x;b.set(db.doc('bills/'+id),d)}if(await safe(()=>b.commit()))status('Imported '+SEED.chores.length+' chores and '+SEED.bills.length+' bills.');window.SEED=null}
 const mine=o=>S.person==='All'||(o||[]).includes(S.person)||(o||[]).includes('Everyone');
-function choreRow(c){const[d,cl]=dueLabel(c.due);const isToday=diff(c.due,today())<=0;
- return`<li class="row${diff(c.due,today())===0?' today':''}"><button class="tick" data-done="${esc(c.id)}" aria-label="Mark ${esc(c.title)} done"></button><div class="main"><div class="ttl">${esc(c.title)}</div><div class="meta">${who(c).map(o=>`<span class="pill">${esc(o)}</span>`).join('')}<span class="due ${cl}">${esc(d)}</span>${c.repeats&&c.repeats!=='One-time'?`<span>${c.repeats==='As needed'?'As needed':'Repeats '+esc(c.repeats.toLowerCase())}</span>`:''}${c.rotate&&pool(c).length>1?`<span>Takes turns: ${esc(pool(c).join(', '))}</span>`:''}</div>${c.notes?`<div class="note">${esc(c.notes)}</div>`:''}</div>${isParent()?`<button class="ghost" data-edit="${esc(c.id)}" aria-label="Edit ${esc(c.title)}">Edit</button>`:''}</li>`}
+function choreRow(c){const[d,cl]=dueLabel(c.due);const isToday=diff(c.due,today())<=0;const got=c.each?eachDone(c):null;
+ return`<li class="row${diff(c.due,today())===0?' today':''}"><button class="tick" data-done="${esc(c.id)}" aria-label="Mark ${esc(c.title)} done"></button><div class="main"><div class="ttl">${esc(c.title)}</div><div class="meta">${c.each?members(c).map(o=>`<span class="pill">${got.has(o)?'✓ ':''}${esc(o)}</span>`).join('')+`<span>${got.size} of ${members(c).length} done</span>`:who(c).map(o=>`<span class="pill">${esc(o)}</span>`).join('')}<span class="due ${cl}">${esc(d)}</span>${c.repeats&&c.repeats!=='One-time'?`<span>${c.repeats==='As needed'?'As needed':'Repeats '+esc(c.repeats.toLowerCase())}</span>`:''}${c.rotate&&pool(c).length>1?`<span>Takes turns: ${esc(pool(c).join(', '))}</span>`:''}</div>${c.notes?`<div class="note">${esc(c.notes)}</div>`:''}</div>${isParent()?`<button class="ghost" data-edit="${esc(c.id)}" aria-label="Edit ${esc(c.title)}">Edit</button>`:''}</li>`}
 
 function rChores(){const t=today();
- const list=S.chores.filter(c=>c.active!==false&&c.due&&mine(who(c)));
+ const list=S.chores.filter(c=>c.active!==false&&c.due&&mine(who(c))&&!(c.each&&S.person!=='All'&&eachDone(c).has(S.person)));
  const late=list.filter(c=>c.due<t).length,now=list.filter(c=>c.due===t).length;
  let out=`<p class="sum">${now} due today${late?`, <b>${late} overdue</b>`:''}${S.person!=='All'?` for ${esc(S.person)}`:''}.</p>
  <div class="bar" role="group" aria-label="Show chores for">${['All',...PEOPLE.filter(p=>p!=='Everyone')].map(p=>`<button class="chip" data-person="${p}" aria-pressed="${S.person===p}">${p}</button>`).join('')}</div>

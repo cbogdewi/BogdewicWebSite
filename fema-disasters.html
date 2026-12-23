@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A polished data engineering project demonstrating a daily FEMA disaster declaration ETL pipeline.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f5f8f6">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>FEMA Disaster Data Project | Bogdewic</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="nav.css">
   <script src="nav.js" defer></script>
   <link rel="stylesheet" href="fema.css">
@@ -24,15 +24,14 @@
     <button class="sn-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="sn-bars"></span></button>
     <nav id="site-menu" aria-label="Main">
       <ul class="sn-links">
-        <li><a href="index.html#overview">Overview</a></li>
-        <li><a href="index.html#about">About</a></li>
-        <li><a href="index.html#expertise">Expertise</a></li>
-        <li><a href="index.html#projects">Projects</a></li>
-        <li><a href="fema-disasters.html" aria-current="page">FEMA report</a></li>
-        <li><a href="https://dashboard.bogdewic.com">Dashboard</a></li>
-        <li><a href="https://dashboard.bogdewic.com/ask-fema">Ask FEMA</a></li>
-        <li><a href="index.html#contact">Contact</a></li>
-      </ul>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#experience">Experience</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="fema-disasters.html" aria-current="page">FEMA report</a></li>
+          <li><a href="https://dashboard.bogdewic.com/ask-fema">Ask FEMA</a></li>
+          <li><a href="https://dashboard.bogdewic.com">Dashboard</a></li>
+          <li><a class="sn-cta" href="index.html#contact">Get in touch</a></li>
+        </ul>
     </nav>
   </header>
 
@@ -40,8 +39,7 @@
     <section class="hero">
       <div class="hero-wrap">
         <div>
-          <p class="eyebrow">Data pipeline project</p>
-          <h1 class="h1">A public <span class="gradient">FEMA ETL</span> that turns raw declarations into usable insight.</h1>
+          <h1 class="h1">A public FEMA ETL that turns raw declarations into usable insight.</h1>
           <p class="lede">This project demonstrates how I approach data work in practice: source a public API, validate the schema, normalize the fields, summarize the results, and publish a clear, trustworthy view for exploration.</p>
           <div class="cta-row">
             <a class="button button-primary" href="#report">View the report</a>
@@ -81,32 +79,32 @@
       </div>
       <div class="pipeline-steps">
         <article class="step">
-          <div class="step-number">01</div>
+          <div class="step-number">1</div>
           <h3>Source</h3>
           <p>FEMA's public OpenFEMA REST API publishes Disaster Declarations Summaries, covering every federal declaration since 1953.</p>
         </article>
         <article class="step">
-          <div class="step-number">02</div>
+          <div class="step-number">2</div>
           <h3>Extract</h3>
           <p>A daily Python job pages through the full declaration history, 1,000 records at a time, requesting only the fields it needs. Failed requests are retried.</p>
         </article>
         <article class="step">
-          <div class="step-number">03</div>
+          <div class="step-number">3</div>
           <h3>Validate</h3>
           <p>Required identifiers and timestamps are checked before the row is accepted. Duplicate or incomplete records are filtered out.</p>
         </article>
         <article class="step">
-          <div class="step-number">04</div>
+          <div class="step-number">4</div>
           <h3>Transform</h3>
           <p>Text is trimmed and standardized, missing incident types get clear defaults, and declarations are totaled by state, incident type and year.</p>
         </article>
         <article class="step">
-          <div class="step-number">05</div>
+          <div class="step-number">5</div>
           <h3>Load</h3>
           <p>The result is written to a compact JSON summary: the totals plus the 20 most recent declarations, small enough to load instantly.</p>
         </article>
         <article class="step">
-          <div class="step-number">06</div>
+          <div class="step-number">6</div>
           <h3>Publish</h3>
           <p>Each morning the site is rebuilt with the fresh summary and this page draws the charts and tables. If FEMA's API is down, the last good copy stays live.</p>
         </article>
@@ -162,17 +160,17 @@
       </div>
       <div class="cards">
         <article class="card">
-          <div class="badge-row"><span class="badge blue">LLM</span><span class="badge green">Text-to-SQL</span></div>
+          <div class="badge-row"><span class="badge">LLM</span><span class="badge">Text-to-SQL</span></div>
           <h3>Grounded answers</h3>
           <p>An open-weights model on Groq writes one read-only query. A guard blocks anything but a single SELECT, and the answer is written from the result rows only.</p>
         </article>
         <article class="card">
-          <div class="badge-row"><span class="badge pink">Evals</span><span class="badge blue">Quality gate</span></div>
+          <div class="badge-row"><span class="badge">Evals</span><span class="badge">Quality gate</span></div>
           <h3>Tested before every release</h3>
           <p>Thirty golden questions, including off-topic and prompt-injection attempts, run against fresh data. Below 80% correct, the release is blocked.</p>
         </article>
         <article class="card">
-          <div class="badge-row"><span class="badge green">Docker</span><span class="badge pink">AWS Lambda</span></div>
+          <div class="badge-row"><span class="badge">Docker</span><span class="badge">AWS Lambda</span></div>
           <h3>Deployed by GitHub Actions</h3>
           <p>FastAPI and DuckDB in a container on AWS Lambda. GitHub signs in to AWS with OIDC, so no AWS keys are stored anywhere, and the whole setup runs at no cost.</p>
         </article>
@@ -190,17 +188,17 @@
       </div>
       <div class="cards">
         <article class="card">
-          <div class="badge-row"><span class="badge blue">Data quality</span><span class="badge green">Validation</span></div>
+          <div class="badge-row"><span class="badge">Data quality</span><span class="badge">Validation</span></div>
           <h3>Quality is part of the product</h3>
           <p>Incomplete rows and malformed dates are filtered before they ever reach the report.</p>
         </article>
         <article class="card">
-          <div class="badge-row"><span class="badge pink">Automation</span><span class="badge blue">GitHub Actions</span></div>
+          <div class="badge-row"><span class="badge">Automation</span><span class="badge">GitHub Actions</span></div>
           <h3>Automation keeps the data fresh</h3>
           <p>The workflow refreshes the summary on a daily schedule without any manual intervention.</p>
         </article>
         <article class="card">
-          <div class="badge-row"><span class="badge green">Storytelling</span><span class="badge blue">Portfolio</span></div>
+          <div class="badge-row"><span class="badge">Storytelling</span><span class="badge">Portfolio</span></div>
           <h3>Context matters as much as numbers</h3>
           <p>Public data only becomes useful when it is paired with clear summaries, thoughtful structure, and observable patterns.</p>
         </article>

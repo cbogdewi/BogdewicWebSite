@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Delivery pipeline | Chris Bogdewic</title>
     <meta name="description" content="How www.bogdewic.com, dashboard.bogdewic.com and the Ask FEMA agent are checked and published with small DevSecOps pipelines.">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#f5f8f6">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="nav.css">
     <script src="nav.js" defer></script>
@@ -26,14 +26,13 @@
       <button class="sn-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="sn-bars"></span></button>
       <nav id="site-menu" aria-label="Main">
         <ul class="sn-links">
-          <li><a href="index.html#overview">Overview</a></li>
           <li><a href="index.html#about">About</a></li>
-          <li><a href="index.html#expertise">Expertise</a></li>
+          <li><a href="index.html#experience">Experience</a></li>
           <li><a href="index.html#projects">Projects</a></li>
           <li><a href="fema-disasters.html">FEMA report</a></li>
-          <li><a href="https://dashboard.bogdewic.com">Dashboard</a></li>
           <li><a href="https://dashboard.bogdewic.com/ask-fema">Ask FEMA</a></li>
-          <li><a href="index.html#contact">Contact</a></li>
+          <li><a href="https://dashboard.bogdewic.com">Dashboard</a></li>
+          <li><a class="sn-cta" href="index.html#contact">Get in touch</a></li>
         </ul>
       </nav>
     </header>
@@ -41,7 +40,6 @@
     <main id="main">
       <section class="section" id="how-it-works" >
         <div class="section-head">
-          <p class="eyebrow">Delivery pipeline</p>
           <h1 class="page-title">How these sites get published</h1>
           <p class="section-lede">This homepage, my dashboard and the Ask FEMA agent each run a small DevSecOps pipeline. Every change is security-checked and tested automatically before it can go live, and the agent must also pass its AI evals.</p>
         </div>
@@ -90,17 +88,17 @@
           </svg>
         </div>
         <ol class="flow-steps">
-          <li><span class="step-dot dot-gray"></span><div><h3>Chris</h3><p>Every update starts with my request: content changes, a design tweak or a new section.</p></div></li>
-          <li><span class="step-dot dot-blue"></span><div><h3>Developer</h3><p>Makes the edits on a separate branch so every change is controlled and traceable.</p></div></li>
-          <li><span class="step-dot dot-green"></span><div><h3>Dependabot</h3><p>Checks weekly for software security updates and proposes them automatically.</p></div></li>
-          <li><span class="step-dot dot-pink"></span><div><h3>Pull request</h3><p>Every change is reviewed as a pull request before it can be merged.</p></div></li>
-          <li><span class="step-dot dot-slate"></span><div><h3>Automated checks</h3><p>Each change is scanned for secrets, quality issues and broken links before it proceeds. Changes to the Ask FEMA agent also run its unit tests and a 30-question AI eval.</p></div></li>
-          <li><span class="step-dot dot-gray"></span><div><h3>Check fails</h3><p>If any check finds a problem, the change is blocked and the live site stays exactly as it was.</p></div></li>
-          <li><span class="step-dot dot-blue"></span><div><h3>Merge to main</h3><p>Once every check passes, the change is merged into the main version of the code.</p></div></li>
-          <li><span class="step-dot dot-green"></span><div><h3>Deploy</h3><p>Each pipeline re-runs its checks, then publishes the website to GitHub Pages, uploads and restarts the dashboard on GoDaddy, or ships the Ask FEMA agent to AWS Lambda.</p></div></li>
-          <li><span class="step-dot dot-pink"></span><div><h3>Ask FEMA pipeline</h3><p>Loads fresh OpenFEMA data, grades the AI on 30 test questions and blocks the release below 80%, then builds a Docker image and deploys it to AWS Lambda. GitHub signs in to AWS with OIDC, so no AWS keys are stored.</p></div></li>
-          <li><span class="step-dot dot-slate"></span><div><h3>Daily run</h3><p>Every day the website and Ask FEMA pipelines also run on a schedule to pull fresh FEMA data and republish, with no code change needed (dashed lines).</p></div></li>
-          <li><span class="step-dot dot-blue"></span><div><h3>Visitor</h3><p>GoDaddy DNS routes bogdewic.com names to each host. The Ask FEMA page on the dashboard calls the agent on AWS Lambda directly from the visitor’s browser.</p></div></li>
+          <li><div><h3>Chris</h3><p>Every update starts with my request: content changes, a design tweak or a new section.</p></div></li>
+          <li><div><h3>Developer</h3><p>Makes the edits on a separate branch so every change is controlled and traceable.</p></div></li>
+          <li><div><h3>Dependabot</h3><p>Checks weekly for software security updates and proposes them automatically.</p></div></li>
+          <li><div><h3>Pull request</h3><p>Every change is reviewed as a pull request before it can be merged.</p></div></li>
+          <li><div><h3>Automated checks</h3><p>Each change is scanned for secrets, quality issues and broken links before it proceeds. Changes to the Ask FEMA agent also run its unit tests and a 30-question AI eval.</p></div></li>
+          <li><div><h3>Check fails</h3><p>If any check finds a problem, the change is blocked and the live site stays exactly as it was.</p></div></li>
+          <li><div><h3>Merge to main</h3><p>Once every check passes, the change is merged into the main version of the code.</p></div></li>
+          <li><div><h3>Deploy</h3><p>Each pipeline re-runs its checks, then publishes the website to GitHub Pages, uploads and restarts the dashboard on GoDaddy, or ships the Ask FEMA agent to AWS Lambda.</p></div></li>
+          <li><div><h3>Ask FEMA pipeline</h3><p>Loads fresh OpenFEMA data, grades the AI on 30 test questions and blocks the release below 80%, then builds a Docker image and deploys it to AWS Lambda. GitHub signs in to AWS with OIDC, so no AWS keys are stored.</p></div></li>
+          <li><div><h3>Daily run</h3><p>Every day the website and Ask FEMA pipelines also run on a schedule to pull fresh FEMA data and republish, with no code change needed (dashed lines).</p></div></li>
+          <li><div><h3>Visitor</h3><p>GoDaddy DNS routes bogdewic.com names to each host. The Ask FEMA page on the dashboard calls the agent on AWS Lambda directly from the visitor’s browser.</p></div></li>
         </ol>
       </section>
       <section class="section back-home">

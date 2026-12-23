@@ -1,17 +1,19 @@
-/* Shared site navigation, used on every page. Slim, translucent, Apple-style. */
-.site-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;height:52px;padding:0 max(16px,calc((100% - 1080px)/2));background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(29,43,58,.08);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",sans-serif}
-.site-nav .sn-brand{display:flex;align-items:center;gap:9px;flex:none;text-decoration:none;color:#1d2b3a}
-.site-nav .sn-mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0071e3,#14a37f 60%,#e0598b);color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
+/* Shared site navigation, used on every page. */
+.site-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:16px;height:60px;padding:0 max(16px,calc((100% - 1080px)/2));background:#fff;border-bottom:1px solid #cbd5cf;font-family:Inter,-apple-system,system-ui,"Segoe UI",sans-serif}
+.site-nav .sn-brand{display:flex;align-items:center;gap:9px;flex:none;text-decoration:none;color:#18211d}
+.site-nav .sn-mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#215545;color:#fff;font-size:11px;font-weight:700;letter-spacing:.02em}
 .site-nav .sn-name{font-weight:600;font-size:16px;letter-spacing:-.015em}
 .site-nav nav{flex:1;min-width:0}
-.site-nav .sn-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;list-style:none;margin:0;padding:0}
-.site-nav .sn-links a{display:block;padding:6px 11px;border-radius:999px;white-space:nowrap;text-decoration:none;font-weight:400;font-size:13.5px;line-height:1.4;color:#465667;transition:color .2s}
-.site-nav .sn-links a:hover{color:#0071e3}
-.site-nav .sn-links a[aria-current="page"]{color:#0071e3;font-weight:500}
+.site-nav .sn-links{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px;list-style:none;margin:0;padding:0}
+.site-nav .sn-links a{display:block;padding:6px 11px;border-radius:999px;white-space:nowrap;text-decoration:none;font-weight:500;font-size:15px;line-height:1.4;color:#404944;transition:color .2s}
+.site-nav .sn-links a:hover{color:#215545}
+.site-nav .sn-links a[aria-current="page"]{background:#ebf1ee;color:#215545;font-weight:600}
+.site-nav .sn-links .sn-cta{margin-left:8px;padding:9px 16px;border-radius:8px;background:#215545;color:#fff;font-weight:600}
+.site-nav .sn-links .sn-cta:hover{background:#17402f;color:#fff}
 
 /* Menu button: only shown on small screens, and only once nav.js has loaded. */
-.site-nav .sn-toggle{display:none;margin-left:auto;width:40px;height:40px;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:#1d2b3a;cursor:pointer}
-.site-nav .sn-toggle:focus-visible{outline:2px solid #0071e3;outline-offset:2px}
+.site-nav .sn-toggle{display:none;margin-left:auto;width:40px;height:40px;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:#18211d;cursor:pointer}
+.site-nav .sn-toggle:focus-visible{outline:2px solid #215545;outline-offset:2px}
 .site-nav .sn-bars,.site-nav .sn-bars:before,.site-nav .sn-bars:after{display:block;width:18px;height:1.5px;border-radius:2px;background:currentColor;transition:transform .25s,background-color .25s}
 .site-nav .sn-bars{position:relative}
 .site-nav .sn-bars:before,.site-nav .sn-bars:after{content:"";position:absolute;left:0}
@@ -26,11 +28,12 @@
   .site-nav .sn-links a{font-size:13px;padding:5px 8px}
   /* With nav.js: links collapse behind the menu button and drop down as a list. */
   .site-nav.sn-js .sn-toggle{display:grid}
-  .site-nav.sn-js nav{display:none;position:absolute;top:100%;left:0;right:0;padding:12px 20px 24px;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(29,43,58,.08);box-shadow:0 24px 40px rgba(29,43,58,.08)}
+  .site-nav.sn-js nav{display:none;position:absolute;top:100%;left:0;right:0;padding:12px 20px 24px;background:#fff;border-bottom:1px solid #cbd5cf}
   .site-nav.sn-js.sn-open nav{display:block}
-  .site-nav.sn-js .sn-links{flex-direction:column;flex-wrap:nowrap;gap:0}
-  .site-nav.sn-js .sn-links li+li{border-top:1px solid rgba(29,43,58,.06)}
-  .site-nav.sn-js .sn-links a{font-size:20px;font-weight:600;letter-spacing:-.02em;color:#1d2b3a;padding:14px 4px;border-radius:0}
-  .site-nav.sn-js .sn-links a[aria-current="page"]{color:#0071e3}
+  .site-nav.sn-js .sn-links{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}
+  .site-nav.sn-js .sn-links li+li{border-top:1px solid #cbd5cf}
+  .site-nav.sn-js .sn-links a{font-size:18px;color:#18211d;padding:14px 4px;border-radius:0;background:none}
+  .site-nav.sn-js .sn-links .sn-cta{margin:12px 0 0;padding:14px;border-radius:8px;background:#215545;color:#fff;text-align:center}
+  .site-nav.sn-js .sn-links a[aria-current="page"]{color:#215545}
 }
 @media(prefers-reduced-motion:reduce){.site-nav .sn-bars,.site-nav .sn-bars:before,.site-nav .sn-bars:after{transition:none}}

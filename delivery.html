@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Delivery pipeline | Chris Bogdewic</title>
     <meta name="description" content="How www.bogdewic.com, dashboard.bogdewic.com and the Ask FEMA agent are checked and published with small DevSecOps pipelines.">
-    <meta name="theme-color" content="#f5f8f6">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="theme-color" content="#0e3345">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="nav.css">
     <script src="nav.js" defer></script>
@@ -20,7 +19,7 @@
 
     <header class="site-nav">
       <a class="sn-brand" href="index.html" aria-label="Bogdewic home">
-        <span class="sn-mark">CB</span>
+        <svg class="sn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M3 9c6 0 6 14 12 14h14" stroke="#8ccbe3"/><path d="M3 23C9 23 9 9 15 9h14" stroke="#fff"/><path d="M3 16h26" stroke="#f4b942"/></g></svg>
         <span class="sn-name">Bogdewic</span>
       </a>
       <button class="sn-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="sn-bars"></span></button>
@@ -102,13 +101,13 @@
         </ol>
       </section>
       <section class="section back-home">
-        <p><a class="inline-link" href="index.html">← Back to the homepage</a></p>
+        <p><a class="inline-link" href="index.html">Back to the homepage</a></p>
       </section>
     </main>
 
     <footer class="footer">
-      <span class="monogram small">CB</span>
-      <p>© 2026 Chris Bogdewic · Built and deployed with GitHub Actions</p>
+      <svg class="sn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M3 9c6 0 6 14 12 14h14" stroke="#8ccbe3"/><path d="M3 23C9 23 9 9 15 9h14" stroke="#fff"/><path d="M3 16h26" stroke="#f4b942"/></g></svg>
+      <p>© 2026 Chris Bogdewic. Built and deployed with GitHub Actions.</p>
     </footer>
   </body>
 </html>

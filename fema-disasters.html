@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A polished data engineering project demonstrating a daily FEMA disaster declaration ETL pipeline.">
-  <meta name="theme-color" content="#f5f8f6">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>FEMA Disaster Data Project | Bogdewic</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Every U.S. federal disaster declaration since 1953, by year, state and cause, rebuilt daily from FEMA’s public data.">
+  <meta name="theme-color" content="#0e3345">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>U.S. disaster declarations | Chris Bogdewic</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="nav.css">
   <script src="nav.js" defer></script>
   <link rel="stylesheet" href="fema.css">
@@ -18,7 +18,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-nav">
     <a class="sn-brand" href="index.html" aria-label="Bogdewic home">
-      <span class="sn-mark">CB</span>
+      <svg class="sn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M4 8C11 8 11 24 18 24H28" stroke="#8ccbe3"/><path d="M4 24C10 24 11 16 18 16H28" stroke="#fff"/><path d="M4 16C10 16 11 8 18 8H28" stroke="#f4b942"/></g></svg>
       <span class="sn-name">Bogdewic</span>
     </a>
     <button class="sn-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="sn-bars"></span></button>
@@ -35,180 +35,83 @@
     </nav>
   </header>
 
-  <main id="main" class="container">
-    <section class="hero">
-      <div class="hero-wrap">
-        <div>
-          <h1 class="h1">A public FEMA ETL that turns raw declarations into usable insight.</h1>
-          <p class="lede">This project demonstrates how I approach data work in practice: source a public API, validate the schema, normalize the fields, summarize the results, and publish a clear, trustworthy view for exploration.</p>
-          <div class="cta-row">
-            <a class="button button-primary" href="#report">View the report</a>
-            <a class="button button-secondary" href="https://dashboard.bogdewic.com/ask-fema">Ask the data with AI</a>
-            <a class="button button-secondary" href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries" target="_blank" rel="noreferrer">Open data source<span class="visually-hidden"> (opens in a new tab)</span></a>
-          </div>
-        </div>
-        <aside class="hero-card" aria-label="Project summary">
-          <div class="mini-label">Project type</div>
-          <div class="mini-value">Data pipeline</div>
-          <div class="mini-grid">
-            <div class="mini-box">
-              <strong>Python</strong>
-              <span>ETL logic</span>
-            </div>
-            <div class="mini-box">
-              <strong>GitHub Actions</strong>
-              <span>scheduled refresh</span>
-            </div>
-            <div class="mini-box">
-              <strong>JSON</strong>
-              <span>published output</span>
-            </div>
-            <div class="mini-box">
-              <strong>REST API</strong>
-              <span>FEMA OpenFEMA</span>
-            </div>
-          </div>
-        </aside>
+  <main id="main">
+    <section class="report-hero" id="report">
+      <h1 class="page-title">Every federal disaster declaration since 1953</h1>
+      <p class="lede">A daily pipeline pulls FEMA’s public records, checks them and redraws this page. It shows history, not live emergency alerts.</p>
+      <p id="status" class="status" role="status" aria-live="polite">Loading the latest report…</p>
+      <div class="years">
+        <div class="chart-head"><h2 id="years-title">Declarations per year</h2><p class="readout" id="year-readout" aria-live="polite"></p></div>
+        <svg class="year-chart" id="year-chart" viewBox="0 0 740 300" preserveAspectRatio="none" role="img" tabindex="0" aria-label="Column chart of disaster declarations per year. Use the left and right arrow keys to read each year."></svg>
+        <div class="year-axis" id="year-axis" aria-hidden="true"></div>
       </div>
+    </section>
+
+    <section class="section">
+      <div class="where">
+        <div>
+          <div class="chart-head"><h2>Where they were declared</h2><p class="readout" id="map-readout" aria-live="polite"></p></div>
+          <div class="map" id="map" role="group" aria-label="Declarations by state or territory"></div>
+          <ul class="map-key" id="map-key" aria-label="Declarations since 1953"></ul>
+          <p class="note">Each square is one state or territory. Tap one for its count.</p>
+        </div>
+        <div>
+          <div class="chart-head"><h2>What caused them</h2></div>
+          <div id="types" class="bars">Loading…</div>
+          <p class="note">The nine most common incident types.</p>
+        </div>
+      </div>
+      <details class="more">
+        <summary>See every number behind these charts</summary>
+        <h3>By state or territory</h3>
+        <ul class="numbers" id="all-states"></ul>
+        <h3 class="more">By year</h3>
+        <ul class="numbers" id="all-years"></ul>
+      </details>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>The 20 most recent</h2></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Date</th><th scope="col">State or territory</th><th scope="col">Incident</th><th scope="col">Title and area</th></tr></thead>
+          <tbody id="latest"><tr><td colspan="4">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section ask" id="ask-fema" aria-labelledby="ask-title">
+      <div class="section-head">
+        <h2 id="ask-title">Have a different question? Ask the data</h2>
+        <p class="section-lede">The report answers the questions I chose. Ask FEMA answers yours. It is an AI agent that turns a plain-English question into SQL, runs it on a nightly copy of FEMA's data, and answers only from the rows that come back, with the query and data shown alongside.</p>
+        <div class="cta-row"><a class="btn btn-primary" href="https://dashboard.bogdewic.com/ask-fema">Ask a question</a><a class="btn btn-ghost" href="https://github.com/cbogdewi/fema-qa-agent">See the code</a></div>
+      </div>
+      <dl class="helps">
+        <div><dt>Grounded answers</dt><dd>An open-weights model on Groq writes one read-only query. A guard blocks anything but a single SELECT, and the answer is written from the result rows only.</dd></div>
+        <div><dt>Tested before every release</dt><dd>Thirty golden questions, including off-topic and prompt-injection attempts, run against fresh data. Below 80% correct, the release is blocked.</dd></div>
+        <div><dt>Deployed by GitHub Actions</dt><dd>FastAPI and DuckDB in a container on AWS Lambda. GitHub signs in to AWS with OIDC, so no AWS keys are stored anywhere, and the whole setup runs at no cost.</dd></div>
+      </dl>
     </section>
 
     <section class="section" aria-labelledby="approach-title">
       <div class="section-head">
         <h2 id="approach-title">How the pipeline works</h2>
-        <p>Six steps run every morning: pull from the source, validate, standardize, summarize, and publish a report that is easy to read.</p>
+        <p class="section-lede">Six steps run every morning. The <a href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries" target="_blank" rel="noreferrer">source data<span class="visually-hidden"> (opens in a new tab)</span></a> is public.</p>
       </div>
-      <div class="pipeline-steps">
-        <article class="step">
-          <div class="step-number">1</div>
-          <h3>Source</h3>
-          <p>FEMA's public OpenFEMA REST API publishes Disaster Declarations Summaries, covering every federal declaration since 1953.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">2</div>
-          <h3>Extract</h3>
-          <p>A daily Python job pages through the full declaration history, 1,000 records at a time, requesting only the fields it needs. Failed requests are retried.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">3</div>
-          <h3>Validate</h3>
-          <p>Required identifiers and timestamps are checked before the row is accepted. Duplicate or incomplete records are filtered out.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">4</div>
-          <h3>Transform</h3>
-          <p>Text is trimmed and standardized, missing incident types get clear defaults, and declarations are totaled by state, incident type and year.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">5</div>
-          <h3>Load</h3>
-          <p>The result is written to a compact JSON summary: the totals plus the 20 most recent declarations, small enough to load instantly.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">6</div>
-          <h3>Publish</h3>
-          <p>Each morning the site is rebuilt with the fresh summary and this page draws the charts and tables. If FEMA's API is down, the last good copy stays live.</p>
-        </article>
-      </div>
+      <ol class="pipeline-steps">
+        <li><h3>Source</h3><p>FEMA's public OpenFEMA REST API publishes Disaster Declarations Summaries, covering every federal declaration since 1953.</p></li>
+        <li><h3>Extract</h3><p>A daily Python job pages through the full declaration history, 1,000 records at a time, requesting only the fields it needs. Failed requests are retried.</p></li>
+        <li><h3>Validate</h3><p>Required identifiers and timestamps are checked before the row is accepted. Duplicate or incomplete records are filtered out.</p></li>
+        <li><h3>Transform</h3><p>Text is trimmed and standardized, missing incident types get clear defaults, and declarations are totaled by state, incident type and year.</p></li>
+        <li><h3>Load</h3><p>The result is written to a compact JSON summary: the totals plus the 20 most recent declarations, small enough to load instantly.</p></li>
+        <li><h3>Publish</h3><p>Each morning the site is rebuilt with the fresh summary and this page draws the charts and tables. If FEMA's API is down, the last good copy stays live.</p></li>
+      </ol>
     </section>
-
-    <section class="section" id="report">
-      <div class="section-head">
-        <h2>Live project report</h2>
-        <p>The report below reflects the latest generated dataset from the scheduled job. It is a public summary view, not an emergency alert system.</p>
-      </div>
-      <div id="status" class="status" role="status" aria-live="polite">Loading the latest generated report…</div>
-      <div class="stats" role="group" aria-label="Summary metrics">
-        <div class="stat-box"><div id="total" class="num">—</div><div class="label">valid declarations processed</div></div>
-        <div class="stat-box"><div id="states-total" class="num">—</div><div class="label">states or territories represented</div></div>
-        <div class="stat-box"><div id="generated" class="num">—</div><div class="label">last generation (UTC)</div></div>
-      </div>
-      <div class="grid-2">
-        <article class="card">
-          <h3>Declarations by incident type</h3>
-          <div id="types" class="bars">Waiting for data…</div>
-        </article>
-        <article class="card">
-          <h3>Declarations by state or territory</h3>
-          <div id="states" class="bars">Waiting for data…</div>
-        </article>
-      </div>
-      <article class="card mt-18">
-        <h3>Most recent declarations</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Disaster</th>
-                <th scope="col">State</th>
-                <th scope="col">Incident</th>
-                <th scope="col">Title / area</th>
-              </tr>
-            </thead>
-            <tbody id="latest">
-              <tr><td colspan="5">Waiting for data…</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-    </section>
-
-    <section class="section" id="ask-fema" aria-labelledby="ask-title">
-      <div class="section-head">
-        <h2 id="ask-title">Ask the data: the Ask FEMA agent</h2>
-        <p>The report answers the questions I chose. Ask FEMA answers yours. It is an AI agent that turns a plain-English question into SQL, runs it on a nightly copy of FEMA's data, and answers only from the rows that come back, with the query and data shown alongside.</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <div class="badge-row"><span class="badge">LLM</span><span class="badge">Text-to-SQL</span></div>
-          <h3>Grounded answers</h3>
-          <p>An open-weights model on Groq writes one read-only query. A guard blocks anything but a single SELECT, and the answer is written from the result rows only.</p>
-        </article>
-        <article class="card">
-          <div class="badge-row"><span class="badge">Evals</span><span class="badge">Quality gate</span></div>
-          <h3>Tested before every release</h3>
-          <p>Thirty golden questions, including off-topic and prompt-injection attempts, run against fresh data. Below 80% correct, the release is blocked.</p>
-        </article>
-        <article class="card">
-          <div class="badge-row"><span class="badge">Docker</span><span class="badge">AWS Lambda</span></div>
-          <h3>Deployed by GitHub Actions</h3>
-          <p>FastAPI and DuckDB in a container on AWS Lambda. GitHub signs in to AWS with OIDC, so no AWS keys are stored anywhere, and the whole setup runs at no cost.</p>
-        </article>
-      </div>
-      <div class="cta-row mt-18">
-        <a class="button button-primary" href="https://dashboard.bogdewic.com/ask-fema">Ask a question</a>
-        <a class="button button-secondary" href="https://github.com/cbogdewi/fema-qa-agent">See the code</a>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2>What this project demonstrates</h2>
-        <p>This is the kind of work I enjoy: building systems that collect raw inputs, apply discipline, summarize the results, and leave the output clear enough for people to act on.</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <div class="badge-row"><span class="badge">Data quality</span><span class="badge">Validation</span></div>
-          <h3>Quality is part of the product</h3>
-          <p>Incomplete rows and malformed dates are filtered before they ever reach the report.</p>
-        </article>
-        <article class="card">
-          <div class="badge-row"><span class="badge">Automation</span><span class="badge">GitHub Actions</span></div>
-          <h3>Automation keeps the data fresh</h3>
-          <p>The workflow refreshes the summary on a daily schedule without any manual intervention.</p>
-        </article>
-        <article class="card">
-          <div class="badge-row"><span class="badge">Storytelling</span><span class="badge">Portfolio</span></div>
-          <h3>Context matters as much as numbers</h3>
-          <p>Public data only becomes useful when it is paired with clear summaries, thoughtful structure, and observable patterns.</p>
-        </article>
-      </div>
-    </section>
-
   </main>
 
-  <footer class="footer container">
-    <div class="footline">© 2026 Chris Bogdewic · Built and deployed with GitHub Actions</div>
+  <footer class="footer">
+    <svg class="sn-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M4 8C11 8 11 24 18 24H28" stroke="#8ccbe3"/><path d="M4 24C10 24 11 16 18 16H28" stroke="#fff"/><path d="M4 16C10 16 11 8 18 8H28" stroke="#f4b942"/></g></svg>
+    <p>© 2026 Chris Bogdewic. Built and deployed with GitHub Actions.</p>
   </footer>
 
   <script src="fema-dashboard.js" defer></script>

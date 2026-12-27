@@ -43,8 +43,8 @@
         <div class="hero-inner">
           <figure class="hero-photo">
             <picture>
-              <source type="image/webp" srcset="images/chris-bogdewic-320.webp 320w, images/chris-bogdewic-640.webp 640w" sizes="168px">
-              <img src="images/chris-bogdewic-640.jpg" srcset="images/chris-bogdewic-320.jpg 320w, images/chris-bogdewic-640.jpg 640w" sizes="168px" width="640" height="800" alt="Chris Bogdewic smiling, wearing a gray quarter-zip over a light blue collared shirt" fetchpriority="high">
+              <source type="image/webp" srcset="images/chris-bogdewic-320.webp 320w, images/chris-bogdewic-640.webp 640w" sizes="(max-width: 700px) 112px, 330px">
+              <img src="images/chris-bogdewic-640.jpg" srcset="images/chris-bogdewic-320.jpg 320w, images/chris-bogdewic-640.jpg 640w" sizes="(max-width: 700px) 112px, 330px" width="640" height="800" alt="Chris Bogdewic smiling, wearing a gray quarter-zip over a light blue collared shirt" fetchpriority="high">
             </picture>
           </figure>
           <div class="hero-copy">
@@ -68,25 +68,21 @@
         </svg>
       </section>
 
-      <section class="section" id="about">
-        <div class="section-head">
-          <h2>From engineering work to leading teams that deliver it</h2>
-        </div>
-        <div class="about-grid">
+      <section class="section split" id="about">
+        <h2>From engineering work to leading teams that deliver it</h2>
+        <div>
           <div class="about-text">
             <p>I started my career as a developer, building systems in Java, JavaScript, SQL and ColdFusion. That hands-on background still influences how I lead today: I understand how teams actually work, what creates friction, and where good process can reduce chaos.</p>
             <p>Since then, I’ve coached teams and led programs across federal and commercial environments, including 11 years at MITRE supporting DHS, DOJ and Treasury. I’ve coached as many as six teams at a time through Scrum, Kanban and SAFe adoption, managed cross-team dependencies and risk, and built the dashboards leaders use to make decisions. I still work hands-on with engineers on cloud (AWS, Azure, Google Cloud), data and AI/ML projects, and I hold an active SECRET clearance.</p>
             <p>I hold a B.S. in Computer Engineering from Virginia Tech. Outside of work, I’m a family man who enjoys sports, the outdoors, guitar, music, and good conversation. I’m humble, patient, and value understanding before judgment—qualities I try to bring to every team and project.</p>
           </div>
-          <aside class="card values" aria-label="What I value">
-            <h3>What I value</h3>
-            <ul>
-              <li>Clarity over chaos</li>
-              <li>Trust and accountability</li>
-              <li>Practical, sustainable process</li>
-              <li>Continuous learning and steady improvement</li>
-            </ul>
-          </aside>
+          <h3 class="values-title">What I value</h3>
+          <ul class="values">
+            <li>Clarity over chaos</li>
+            <li>Trust and accountability</li>
+            <li>Practical, sustainable process</li>
+            <li>Continuous learning and steady improvement</li>
+          </ul>
         </div>
       </section>
 
@@ -131,25 +127,31 @@
         <div class="cred-grid">
           <div>
             <h3>Certifications</h3>
-            <ul class="plain">
-          <li>PMP</li>
-          <li>PMI-ACP</li>
-          <li>SAFe 4 Agilist</li>
-          <li>CSP-SM</li>
-          <li>CSP-PO</li>
-          <li>ITIL v3</li>
-          <li>Lean Six Sigma Green Belt</li>
-          <li>Scrum Foundations Educator</li>
-        </ul>
+            <ul class="ledger">
+              <li><b>Project Management Professional</b><span>Project Management Institute</span><i>PMP</i></li>
+              <li><b>Agile Certified Practitioner</b><span>Project Management Institute</span><i>PMI-ACP</i></li>
+              <li><b>Certified Scrum Professional, ScrumMaster</b><span>Scrum Alliance</span><i>CSP-SM</i></li>
+              <li><b>Certified Scrum Professional, Product Owner</b><span>Scrum Alliance</span><i>CSP-PO</i></li>
+              <li><b>Scrum Foundations Educator</b><span>Scrum Alliance</span></li>
+              <li><b>SAFe 4 Agilist</b><span>Scaled Agile</span></li>
+              <li><b>ITIL v3</b></li>
+              <li><b>Lean Six Sigma Green Belt</b></li>
+            </ul>
           </div>
           <div>
-            <article class="card award-feature">
-          <span class="award-year">2016</span>
-          <h3>DHS Secretary's Award for Unity of Effort</h3>
-          <p>Issued by the U.S. Department of Homeland Security</p>
-        </article>
-            <p class="award-more">One of 23 awards recognizing delivery on national security, defense, health and data programs. They include three MITRE Catalyst Awards, ten Homeland Security Center Awards and a Navy Letter of Appreciation.</p>
-            <p><a class="inline-link" href="awards.html">See every award and what it was for</a></p>
+            <h3>Awards</h3>
+            <article class="award-feature">
+              <span class="award-year">2016</span>
+              <h4>DHS Secretary's Award for Unity of Effort</h4>
+              <p>Issued by the U.S. Department of Homeland Security</p>
+            </article>
+            <ul class="ledger">
+              <li><b>Homeland Security Center Award</b><span>MITRE, 10 awards</span><i>2017–2018</i></li>
+              <li><b>Catalyst Award</b><span>MITRE, 3 awards</span><i>2019–2021</i></li>
+              <li><b>Spark Award</b><span>MITRE, 3 awards</span><i>2018–2021</i></li>
+              <li><b>Sponsor Employee Recognition Award</b><span>MITRE, 2 awards</span><i>2016–2017</i></li>
+            </ul>
+            <p><a class="inline-link" href="awards.html">See all 23 awards and what they were for</a></p>
           </div>
         </div>
       </section>
